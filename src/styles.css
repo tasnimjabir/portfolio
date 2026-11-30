@@ -355,8 +355,9 @@ html.has-cursor .cursor {
   position: absolute;
   left: 3px;
   bottom: 3px;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
+  max-width: none;
 }
 .cursor-dot[data-mode='pen'] {
   background: none;
@@ -368,6 +369,27 @@ html.has-cursor .cursor {
 .cursor-ring[data-mode='play'],
 .cursor-ring[data-mode='drag'],
 .cursor-ring[data-mode='hide'] {
+  opacity: 0;
+}
+/* temporary drawing (Sketch.jsx) */
+.sketch {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 999;
+  pointer-events: none;
+}
+html.is-sketching * {
+  user-select: none;
+}
+html.is-sketching .cursor-dot {
+  background: none;
+}
+html.is-sketching .cursor-dot .cursor-pen {
+  display: block;
+}
+html.is-sketching .cursor-ring {
   opacity: 0;
 }
 html.cursor-down .cursor-ring {
@@ -1418,6 +1440,22 @@ a.fact-cell:hover .fact-level {
 .modal-art svg {
   object-fit: cover;
 }
+/* Drive draws its timeline over the video: shift the player up so the
+   timeline + buttons sit in a strip under the picture instead */
+.modal-media.is-drive {
+  --bar: 110px;
+  aspect-ratio: auto;
+  padding-bottom: var(--bar);
+}
+.modal-media.is-drive::before {
+  content: '';
+  display: block;
+  aspect-ratio: 16 / 9;
+}
+.modal-media.is-drive iframe {
+  top: calc(-1 * var(--bar));
+  height: calc(100% + var(--bar));
+}
 .modal-body {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -2051,7 +2089,7 @@ a.fact-cell:hover .fact-level {
 
   .hero {
     padding-top: 78px;
-    grid-template-rows: auto 1fr auto auto auto;
+    grid-template-rows: auto auto auto 1fr auto;
   }
   .hero-stage {
     bottom: 34%;
@@ -2059,9 +2097,9 @@ a.fact-cell:hover .fact-level {
   .hero-fallback {
     display: none;
   }
+  /* name sits right under the portrait on mobile */
   .hero-main {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    display: contents;
   }
   .hero-portrait {
     order: -1;
@@ -2076,10 +2114,15 @@ a.fact-cell:hover .fact-level {
     display: none;
   }
   .hero-copy {
+    order: 1;
     padding: 34px 0 18px;
+  }
+  .hero-foot {
+    order: 2;
   }
   .hero-name {
     order: 0;
+    margin-top: 28px;
     flex-direction: column;
     font-size: min(20vw, 112px);
     line-height: 0.8;

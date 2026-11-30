@@ -115,7 +115,7 @@ function Modal({ p, onClose }) {
           </button>
         </header>
 
-        <div className={`modal-media ${isShort(p.youtube) ? 'is-short' : ''}`}>
+        <div className={`modal-media ${isShort(p.youtube) ? 'is-short' : ''} ${!p.youtube && p.driveId ? 'is-drive' : ''}`}>
           {p.youtube ? (
             <iframe
               src={ytEmbed(p.youtube)}

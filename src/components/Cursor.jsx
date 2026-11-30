@@ -49,6 +49,8 @@ export default function Cursor() {
     const onDown = () => root.classList.add('cursor-down')
     const onUp = () => root.classList.remove('cursor-down')
     const onLeave = () => root.classList.add('cursor-out')
+    // pointer went into an iframe (video player): hide, it can't be tracked there
+    const onOut = (e) => !e.relatedTarget && root.classList.add('cursor-out')
 
     const tick = () => {
       rx += (x - rx) * 0.2
@@ -63,6 +65,7 @@ export default function Cursor() {
 
     window.addEventListener('pointermove', onMove, { passive: true })
     document.addEventListener('pointerover', onOver, { passive: true })
+    document.addEventListener('pointerout', onOut, { passive: true })
     window.addEventListener('pointerdown', onDown)
     window.addEventListener('pointerup', onUp)
     document.documentElement.addEventListener('mouseleave', onLeave)
@@ -72,6 +75,7 @@ export default function Cursor() {
       root.classList.remove('has-cursor')
       window.removeEventListener('pointermove', onMove)
       document.removeEventListener('pointerover', onOver)
+      document.removeEventListener('pointerout', onOut)
       window.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointerup', onUp)
       document.documentElement.removeEventListener('mouseleave', onLeave)

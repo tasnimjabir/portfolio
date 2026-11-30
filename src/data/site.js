@@ -13,7 +13,7 @@ export const site = {
   photo: 'tasnimjabir.jpg',
 
   // Add your email to show an "Email me" button. Leave '' to hide it.
-  email: '',
+  email: 'tasnimjabir2003@gmail.com',
 
   links: {
     fiverr: 'https://www.fiverr.com/tasnimjabir360',
