@@ -371,6 +371,13 @@ html.has-cursor .cursor {
 .cursor-ring[data-mode='hide'] {
   opacity: 0;
 }
+/* over selectable text: dot becomes an I-beam inside the ring */
+html.cursor-text .cursor-dot {
+  width: 2px;
+  height: 18px;
+  margin: -9px 0 0 -1px;
+  border-radius: 1px;
+}
 /* temporary drawing (Sketch.jsx) */
 .sketch {
   position: fixed;
@@ -1444,17 +1451,71 @@ a.fact-cell:hover .fact-level {
    timeline + buttons sit in a strip under the picture instead */
 .modal-media.is-drive {
   --bar: 110px;
+  --vw: 640px; /* player width Drive lays out for (set by JS) */
+  --s: 1; /* scale from that width to the real box (set by JS) */
   aspect-ratio: auto;
-  padding-bottom: var(--bar);
+  padding-bottom: calc(var(--bar) * var(--s));
+  background: #000;
 }
 .modal-media.is-drive::before {
   content: '';
   display: block;
   aspect-ratio: 16 / 9;
 }
+.modal-poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: #000;
+}
+.modal-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.modal-poster-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--acc);
+  color: #fff;
+  font-size: 26px;
+  transition: transform 0.5s var(--ease);
+}
+.modal-poster:hover .modal-poster-btn {
+  transform: scale(1.1);
+}
+.modal-drive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 12px clamp(16px, 2.4vw, 28px) 0;
+  color: var(--muted);
+}
+.modal-drive a {
+  color: var(--ink);
+}
+.modal-drive .drive-logo {
+  width: 16px;
+  height: 16px;
+}
 .modal-media.is-drive iframe {
-  top: calc(-1 * var(--bar));
-  height: calc(100% + var(--bar));
+  inset: 0 auto auto 0;
+  width: var(--vw);
+  max-width: none;
+  height: calc(var(--vw) * 9 / 16 + var(--bar) * 2);
+  transform-origin: 0 0;
+  transform: scale(var(--s)) translateY(calc(-1 * var(--bar)));
 }
 .modal-body {
   display: grid;
@@ -1609,29 +1670,31 @@ a.fact-cell:hover .fact-level {
   gap: clamp(28px, 3vw, 48px);
 }
 .toolkit-h {
-  color: var(--muted);
-  margin-bottom: 16px;
+  color: var(--ink, inherit);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  margin: 0 0 12px;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
-.toolkit-h::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  background: var(--acc);
+.toolkit-h-i {
+  color: var(--acc);
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+}
+.toolkit-h-t {
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 .tools {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr));
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
 }
 .tool {
   background: var(--paper);
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
   margin: 0 -1px -1px 0;
   padding: 22px 20px 20px;
   min-height: 168px;
@@ -1727,11 +1790,19 @@ a.fact-cell:hover .fact-level {
 /* ───────── Reviews ───────── */
 
 .reviews {
+  position: relative;
   background: var(--ink);
   color: var(--paper);
   border-radius: clamp(20px, 3vw, 44px) clamp(20px, 3vw, 44px) 0 0;
   padding-left: 0;
   padding-right: 0;
+}
+.reviews > .fiverr-mark {
+  position: absolute;
+  top: clamp(24px, 4vw, 56px);
+  left: var(--pad);
+  width: clamp(28px, 3vw, 40px);
+  height: clamp(28px, 3vw, 40px);
 }
 .reviews .section-index {
   color: rgba(236, 233, 226, 0.5);

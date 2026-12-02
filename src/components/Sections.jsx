@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { site } from '../data/site.js'
 import { reviews } from '../data/reviews.js'
-import { tools, toolGlyphs, steps, Star, Quote, ArrowUpRight, Monogram, FiverrLogo } from './Icons.jsx'
+import { tools, toolGlyphs, steps, Star, Quote, ArrowUpRight, Monogram, FiverrLogo, FiverrMark } from './Icons.jsx'
 import { Reveal, SectionHead, SplitWords, Magnetic, asset, useClock } from './ui.jsx'
 import { Motif } from './Covers.jsx'
 
@@ -121,6 +121,15 @@ function ToolGrid({ items, offset = 0, onHover }) {
   )
 }
 
+function ToolkitHead({ index, title }) {
+  return (
+    <Reveal as="h3" className="toolkit-h mono">
+      <span className="toolkit-h-i">{index}</span>
+      <span className="toolkit-h-t">{title}</span>
+    </Reveal>
+  )
+}
+
 export function Toolkit() {
   const [active, setActive] = useState(null)
   const Glyph = active && toolGlyphs[active]
@@ -139,15 +148,11 @@ export function Toolkit() {
       />
       <div className="toolkit-cols">
         <div>
-          <Reveal as="h3" className="toolkit-h mono">
-            Design · 3D · Motion
-          </Reveal>
+          <ToolkitHead index="01" title="Design · 3D · Motion" />
           <ToolGrid items={design} onHover={setActive} />
         </div>
         <div>
-          <Reveal as="h3" className="toolkit-h mono">
-            Build
-          </Reveal>
+          <ToolkitHead index="02" title="Build" />
           <ToolGrid items={build} offset={3} onHover={setActive} />
         </div>
       </div>
@@ -194,7 +199,7 @@ export function Reviews() {
       if (!card) return
       if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 2) el.scrollTo({ left: 0, behavior: 'smooth' })
       else el.scrollBy({ left: card.offsetWidth + 14, behavior: 'smooth' })
-    }, 3500)
+    }, 10000)
     el.addEventListener('pointerenter', enter)
     el.addEventListener('pointerleave', leave)
     el.addEventListener('pointerdown', d)
@@ -215,10 +220,8 @@ export function Reviews() {
   return (
     <section id="reviews" className="section reviews">
       <Motif kind="orbit" />
+      <FiverrMark />
       <div className="reviews-top">
-        <Reveal className="section-index mono">
-          <span>(04)</span>
-        </Reveal>
         <div className="score">
           <Reveal className="score-num">{site.fiverr.rating}</Reveal>
           <Reveal className="score-side" delay={120}>
@@ -350,9 +353,6 @@ export function Contact() {
   return (
     <section id="contact" className="section contact">
       <Motif kind="rings" />
-      <Reveal className="section-index mono">
-        <span>(06)</span>
-      </Reveal>
       <h2 className="contact-title">
         <SplitWords text="Let's make it" />
         <br />

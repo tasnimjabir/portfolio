@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Play } from './Icons.jsx'
+import { overText } from './Sketch.jsx'
 
 /*
   Two-part cursor: a precise dot + a lagging ring (blend: difference, so it
@@ -39,6 +40,7 @@ export default function Cursor() {
       y = e.clientY
       dot.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
       root.classList.remove('cursor-out')
+      root.classList.toggle('cursor-text', !mode && !root.classList.contains('is-sketching') && overText(x, y))
     }
     const onOver = (e) => {
       if (e.pointerType !== 'mouse') return
@@ -72,7 +74,7 @@ export default function Cursor() {
 
     return () => {
       cancelAnimationFrame(raf)
-      root.classList.remove('has-cursor')
+      root.classList.remove('has-cursor', 'cursor-text')
       window.removeEventListener('pointermove', onMove)
       document.removeEventListener('pointerover', onOver)
       document.removeEventListener('pointerout', onOut)

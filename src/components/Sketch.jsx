@@ -7,6 +7,20 @@ import { useEffect, useRef } from 'react'
 const LIFE = 900 // ms a point stays visible
 const SKIP = 'a, button, input, textarea, select, label, iframe, video, [contenteditable], [role="tab"], [data-cursor="drag"], [data-cursor="play"]'
 
+// true when (x, y) sits on actual rendered text, so the press should select it instead
+export function overText(x, y) {
+  let node
+  if (document.caretPositionFromPoint) node = document.caretPositionFromPoint(x, y)?.offsetNode
+  else if (document.caretRangeFromPoint) node = document.caretRangeFromPoint(x, y)?.startContainer
+  if (!node || node.nodeType !== 3 || !node.textContent.trim()) return false
+  const r = document.createRange()
+  r.selectNodeContents(node)
+  for (const b of r.getClientRects()) {
+    if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) return true
+  }
+  return false
+}
+
 export default function Sketch() {
   const canvas = useRef(null)
 
@@ -54,7 +68,7 @@ export default function Sketch() {
     const wake = () => raf || (raf = requestAnimationFrame(draw))
 
     const onDown = (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest?.(SKIP)) return
+      if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest?.(SKIP) || overText(e.clientX, e.clientY)) return
       pending = { x: e.clientX, y: e.clientY, t: performance.now() }
     }
     const onMove = (e) => {

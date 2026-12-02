@@ -86,9 +86,6 @@ export function Magnetic({ children, strength = 0.28, className = '' }) {
 export function SectionHead({ index, title, aside, id, after }) {
   return (
     <div className="section-head">
-      <Reveal className="section-index mono">
-        <span>({index})</span>
-      </Reveal>
       <SplitWords as="h2" text={title} className="section-title">
         {after}
       </SplitWords>
@@ -124,6 +121,7 @@ export const asset = (p) => {
 const driveIdOf = (v = '') => (v.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/) || []).slice(1).find(Boolean) || v.trim()
 export const driveThumb = (id, w = 1400) => `https://drive.google.com/thumbnail?id=${driveIdOf(id)}&sz=w${w}`
 export const drivePreview = (id) => `https://drive.google.com/file/d/${driveIdOf(id)}/preview`
+export const driveView = (id) => `https://drive.google.com/file/d/${driveIdOf(id)}/view`
 
 // Accepts a YouTube ID or a full link (watch, youtu.be, shorts).
 const ytIdOf = (v = '') => (v.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1] || v.trim()

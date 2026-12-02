@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { projects, categories } from '../data/projects.js'
 import { covers, Motif } from './Covers.jsx'
 import { ArrowUpRight, Close, Play, DriveLogo } from './Icons.jsx'
-import { Reveal, SectionHead, Magnetic, asset, driveThumb, drivePreview, ytThumb, ytEmbed, isShort } from './ui.jsx'
+import { Reveal, SectionHead, Magnetic, asset, driveThumb, drivePreview, driveView, ytThumb, ytEmbed, isShort } from './ui.jsx'
 
 function Cover({ p, eager }) {
   const [failed, setFailed] = useState(false)
@@ -81,6 +81,26 @@ function Card({ p, i, onOpen }) {
 
 function Modal({ p, onClose }) {
   const closeRef = useRef(null)
+  const [play, setPlay] = useState(false)
+  useEffect(() => setPlay(false), [p])
+
+  // Drive's control bar has a fixed width and overflows narrow (mobile) frames:
+  // render the player at a desktop width and scale it down to fit the box
+  const mediaRef = useRef(null)
+  useLayoutEffect(() => {
+    const el = mediaRef.current
+    if (!el || !el.classList.contains('is-drive')) return
+    const fit = () => {
+      const w = el.clientWidth
+      const vw = Math.max(w, 640)
+      el.style.setProperty('--vw', `${vw}px`)
+      el.style.setProperty('--s', w / vw)
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [p])
 
   useEffect(() => {
     if (!p) return
@@ -115,7 +135,7 @@ function Modal({ p, onClose }) {
           </button>
         </header>
 
-        <div className={`modal-media ${isShort(p.youtube) ? 'is-short' : ''} ${!p.youtube && p.driveId ? 'is-drive' : ''}`}>
+        <div ref={mediaRef} className={`modal-media ${isShort(p.youtube) ? 'is-short' : ''} ${!p.youtube && p.driveId ? 'is-drive' : ''}`}>
           {p.youtube ? (
             <iframe
               src={ytEmbed(p.youtube)}
@@ -123,9 +143,16 @@ function Modal({ p, onClose }) {
               allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
               allowFullScreen
             />
+          ) : p.driveId && !play ? (
+            <button className="modal-poster" onClick={() => setPlay(true)} data-cursor="play" aria-label={`Play ${p.title}`}>
+              <img src={p.cover ? asset(p.cover) : driveThumb(p.driveId, 1600)} alt="" referrerPolicy="no-referrer" />
+              <span className="modal-poster-btn">
+                <Play />
+              </span>
+            </button>
           ) : p.driveId ? (
             <iframe
-              src={drivePreview(p.driveId)}
+              src={`${drivePreview(p.driveId)}?autoplay=1`}
               title={p.title}
               allow="autoplay; fullscreen; encrypted-media"
               allowFullScreen
@@ -138,6 +165,15 @@ function Modal({ p, onClose }) {
             </div>
           )}
         </div>
+
+        {!p.youtube && p.driveId && (
+          <p className="modal-drive mono">
+            <span>Not playing?</span>
+            <a href={driveView(p.driveId)} target="_blank" rel="noreferrer" className="link-arrow">
+              <DriveLogo /> Watch on Google Drive <ArrowUpRight />
+            </a>
+          </p>
+        )}
 
         {p.more?.length > 0 && (
           <div className="modal-more">
